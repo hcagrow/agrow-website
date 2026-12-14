@@ -219,8 +219,14 @@ def page(p, lang, T):
     name = pname(p,t); cat = t[p[3]]; desc = strip_br(t[p[4]])
     feats = FEATS[slug][lang]
     scat = sfcat(lang,cat)
-    title = '%s (%s) – %s | Agrow %s' % (name, p[2], scat, t['brand_n'])
-    mdesc = (('스마트팜·시설원예용 %s. ' % cat if lang=='ko' else '%s: %s. ' % (SF[lang],cat)) + desc + ' ' + ' '.join(feats[:3]))[:180]
+    title = '%s – %s | Agrow' % (name, scat if lang=='ko' else cat)
+    mdesc = ('스마트팜·시설원예용 %s. ' % cat if lang=='ko' else '%s: %s. ' % (SF[lang],cat)) + desc
+    for _f in feats[:3]:
+        if len(mdesc)+1+len(_f)<=150: mdesc += ' '+_f
+        else: break
+    if len(mdesc)>175:
+        _cut=max(mdesc.rfind(x,0,176) for x in ('. ','。','। '))
+        mdesc = mdesc[:_cut+1] if _cut>90 else mdesc[:176].rsplit(' ',1)[0]
     img = img_rel(p,lang); r = '../../'
     abs_img = BASE + '/' + img
     alts = ''.join('<link rel="alternate" hreflang="%s" href="%s">\n' % (HREFLANG[l], url(l,slug)) for l in LANGS)
