@@ -9,7 +9,10 @@ OLD = 'https://agrow.hpagrow.com'
 NEW = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else 'https://www.agrow.co.kr'
 if not NEW.startswith(('http://', 'https://')): NEW = 'https://' + NEW  # 도메인만 넣어도 https 붙임
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(ROOT), 'release', re.sub(r'^https?://', '', NEW))
-EXCLUDE = {'.git', '.github', '_tools', 'CNAME', 'README.md', '.gitignore', 'v5.html', 'v6.html', 'v7.html', 'v7a.html', 'v7b.html', 'v7c.html', 'v8.html', 'v8', 'v9.html'}  # v5~v9 시안: 테스트 사이트 전용 디자인 시안
+# 테스트 사이트에 시안을 적용해 둔 상태면 공식 업로드본을 만들지 않음 (2026-12-15 v9 적용)
+if '<!--DRAFT-V9-->' in open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read(1000):
+    raise SystemExit('중단: index.html이 테스트용 시안(v9) 상태입니다. 공식 업로드본은 만들지 않습니다. 되돌리기: git revert 또는 태그 before-v9-apply')
+EXCLUDE = {'.git', '.github', '_tools', 'CNAME', 'README.md', '.gitignore', 'v5.html', 'v6.html', 'v7.html', 'v7a.html', 'v7b.html', 'v7c.html', 'v8.html', 'v8', 'v9.html', 'index_old.html'}  # v5~v9 시안: 테스트 사이트 전용 디자인 시안
 if os.path.exists(OUT): shutil.rmtree(OUT)
 shutil.copytree(ROOT, OUT, ignore=lambda d, names: [n for n in names if d == ROOT and n in EXCLUDE])
 # 주소 치환

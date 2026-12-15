@@ -8,6 +8,8 @@
 import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+if '<!--DRAFT-V9-->' in S[:1000]:  # 테스트 사이트에 v9를 적용한 동안은 원래 홈페이지(index_old.html)에서 읽음
+    S = open(os.path.join(ROOT, 'index_old.html'), encoding='utf-8').read()
 T = lambda x: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', x or '')).strip()
 KO = [l for l in S.split('\n') if l.startswith('ko:{')][0]
 def ko(k):

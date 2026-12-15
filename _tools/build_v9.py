@@ -37,10 +37,12 @@ hero_desc = e(T(ko('hero_desc').replace('<br>', ' ').replace('\\n', ' ').replace
 
 CSS = ns['CSS'] + r'''
 /* v9: 공지 띠 */
-.ntc{background:var(--ink);color:#fff;font-size:14px}
+.ntc{position:sticky;top:0;z-index:45;background:var(--ink);color:#fff;font-size:14px;line-height:1.45}
 .ntc .w{display:flex;align-items:center;gap:12px;min-height:44px}
-.ntc b{color:#00E5A0;flex:0 0 auto}.ntc span{flex:1}
+.ntc b{color:#00E5A0;flex:0 0 auto}.ntc span{flex:1;padding:6px 0}
+.ntc a{color:#00E5A0;font-weight:700;text-decoration:underline;text-underline-offset:.15em;margin-left:8px;display:inline-block;padding:12px 0}
 .ntc button{background:none;border:0;color:#fff;min-width:44px;min-height:44px;cursor:pointer;font-size:16px}
+body.has-ntc .top{top:var(--nh,44px)}body.has-ntc .list{top:calc(82px + var(--nh,44px))}
 /* v9: 첫 화면 (v7a 밝은 바탕) */
 .hero{background:var(--bg);padding:64px 0 0;overflow:hidden}
 .hero .lab{font-size:13px}
@@ -94,6 +96,7 @@ footer a{display:inline-block;padding:12px 0}
 @media (max-width:560px){
  .hero{padding-top:36px}.hero p.d{font-size:16px}.cta .btn{flex:1 1 auto}
  .why li:last-child{grid-column:1/-1}
+ .ntc{font-size:13px}.ntc .w{min-height:0;gap:8px}.ntc span{padding:8px 0}.ntc a{padding:4px 0;margin-left:4px}
  .phead{padding:52px 0 16px}.parts summary{padding:14px 16px}.parts .in{padding:4px 16px 16px}
 }
 '''
@@ -138,10 +141,15 @@ rep("var h=location.hash.slice(1);if(h&&P.some(function(x){{return x.slug===h}})
     "[].forEach.call(document.querySelectorAll('[data-go]'),function(a){{a.addEventListener('click',function(ev){{ev.preventDefault();show(a.dataset.go,true);$('products').scrollIntoView();var b=btns.filter(function(x){{return x.dataset.s===a.dataset.go}})[0];if(b)b.focus({{preventScroll:true}})}})}});\n"
     "function openParts(){{if(location.hash==='#parts')$('parts').open=true}}openParts();addEventListener('hashchange',openParts);\n"
     "[].forEach.call(document.querySelectorAll('a[href=\"#parts\"]'),function(a){{a.addEventListener('click',function(){{$('parts').open=true}})}});\n"
-    "(function(){{var el=$('ntc');fetch('notice.json',{{cache:'no-store'}}).then(function(r){{return r.json()}}).then(function(N){{if(!N||!N.show||!N.ko)return;"
+    "(function(){{if(location.hostname!=='agrow.hpagrow.com')return;window.ntcOld=true;var el=$('ntc'),T=$('ntcT');"
+    "el.querySelector('b').textContent='안내';T.textContent='이 주소는 테스트용 사이트입니다. 공식 홈페이지는 www.agrow.co.kr 입니다.';"
+    "var a=document.createElement('a');var pa=location.pathname;a.href='https://www.agrow.co.kr'+(/^\\/(index\\.html)?$/.test(pa)?pa+location.search:'/');a.textContent='공식 홈페이지 www.agrow.co.kr 로 이동';T.appendChild(a);"
+    "el.querySelector('button').hidden=true;el.hidden=false;document.body.classList.add('has-ntc');"
+    "function fit(){{var h=el.offsetHeight;document.body.style.setProperty('--nh',h+'px');document.documentElement.style.scrollPaddingTop=(76+h)+'px'}}fit();addEventListener('resize',fit)}})();\n"
+    "(function(){{if(window.ntcOld)return;var el=$('ntc');fetch('notice.json',{{cache:'no-store'}}).then(function(r){{return r.json()}}).then(function(N){{if(!N||!N.show||!N.ko)return;"
     "var d=new Date(),ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);if((N.start&&ds<N.start)||(N.end&&ds>N.end))return;"
     "var id='ntc:'+(N.start||'')+N.ko.slice(0,20);try{{if(localStorage.getItem('ag-ntc')===id)return}}catch(e){{}}"
-    "$('ntcT').textContent=N.ko;el.hidden=false;el.querySelector('button').onclick=function(){{el.hidden=true;try{{localStorage.setItem('ag-ntc',id)}}catch(e){{}}}}}}).catch(function(){{}})}})();")
+    "$('ntcT').textContent=N.ko;el.hidden=false;document.body.classList.add('has-ntc');document.body.style.setProperty('--nh',el.offsetHeight+'px');el.querySelector('button').onclick=function(){{el.hidden=true;document.body.classList.remove('has-ntc');try{{localStorage.setItem('ag-ntc',id)}}catch(e){{}}}}}}).catch(function(){{}})}})();")
 
 out = PAGE.format(css=CSS, logo=ns['LOGO'], listh=ns['listh'], img=first['img'], cut=' class="cut"' if first['cut'] else '',
     name=e(first['name']), cat=e(first['cat']), code=e(first['code']), bdg=e(first['bdg']), bdgh='' if first['bdg'] else ' hidden',
@@ -154,3 +162,29 @@ out = PAGE.format(css=CSS, logo=ns['LOGO'], listh=ns['listh'], img=first['img'],
     hero_desc=hero_desc, floor=floor, whyh=whyh, n0=cnt['0'], n1=cnt['1'], n2=cnt['2'], sys_d=e(ko('sys_d')), nparts=nparts, partsh=partsh)
 open(os.path.join(ROOT, 'v9.html'), 'w', encoding='utf-8').write(out)
 print('v9.html', len(out), '| products', len(P), '| parts', nparts)
+
+# --apply: 테스트 사이트 첫 화면(index.html)을 v9로 바꿈 (2026-12-15 사용자 요청 "v9으로 적용해봐")
+# - 지금까지의 홈페이지는 index_old.html로 남김(비밀번호 자료실·문의 양식·10개 언어는 그쪽에서 씀)
+# - 머리(head)의 검색·공유·방문 통계 설정은 지금 index.html에서 가져옴(언어별 주소 hreflang은 v9가 한국어뿐이라 뺌)
+# - <!--DRAFT-V9--> 표시가 있으면 build_release.py가 공식 업로드본을 만들지 않음
+import sys, re
+if '--apply' in sys.argv:
+    OLD = os.path.join(ROOT, 'index_old.html')
+    if not os.path.exists(OLD):
+        raise SystemExit('index_old.html이 없습니다. 먼저 지금 index.html을 index_old.html로 복사하세요.')
+    old = open(OLD, encoding='utf-8').read()
+    head = old[old.index('<meta name="robots"'):old.index('<link rel="preconnect" href="https://fonts.googleapis.com">')]
+    head = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]+">\n', '', head)
+    head = head.replace('<script src="js/logo-fit.js" defer></script>\n', '')
+    head = re.sub(r'<meta name="theme-color" content="[^"]+">', '<meta name="theme-color" content="#FFFFFF">', head)
+    assert '<!--TEST-ONLY-->' in head and 'js/ga.js' in head and 'application/ld+json' in head, '머리 설정을 못 찾음'
+    a = out
+    i0 = a.index('<meta name="viewport"'); i1 = a.index('<link rel="stylesheet" href="fonts/pretendard/pretendard-subset.css">')
+    a = a[:i0] + head + a[i1:]
+    a = a.replace('<!doctype html>', '<!doctype html><!--DRAFT-V9-->', 1)
+    for x, y in [('index.html#downloads', 'index_old.html#downloads'), ('index.html#contact', 'index_old.html#contact')]:
+        assert x in a, x; a = a.replace(x, y)
+    a = a.replace('<a href="privacy.html">개인정보처리방침</a>', '<a href="privacy.html">개인정보처리방침</a><a href="index_old.html">이전 홈페이지 보기</a>', 1)
+    assert a.count('<meta name="robots"') == 1 and 'noindex,nofollow' not in a
+    open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(a)
+    print('index.html ← v9 적용', len(a))
